@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#034EA2">
+<title>คำนวณขนาดห้อง · i-Store AR Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+main{max-width:1240px;margin:0 auto;padding-bottom:110px}
+.view{position:sticky;top:56px;z-index:10;height:46vh;min-height:300px;background:linear-gradient(#eaf1fa,#f7f9fc);border-bottom:1px solid var(--line)}
+model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--or)}
+.res{position:absolute;left:12px;top:12px;background:var(--card);border-radius:12px;padding:8px 12px;box-shadow:var(--shadow);line-height:1.25;pointer-events:none}
+.res .k{display:block;font-size:13px;color:var(--mute)}
+.res b{font-family:var(--head);font-weight:600;font-size:26px;color:var(--blue);white-space:nowrap}
+.res em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+#arBtn{position:absolute;right:12px;top:12px;box-shadow:var(--shadow)}
+.warnchip{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bad-t);color:var(--bad);border-radius:10px;padding:8px 12px;font-size:14px;pointer-events:none}
+.noar{position:absolute;right:12px;top:12px;max-width:160px;background:rgba(255,255,255,.92);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--mute);pointer-events:none}
+.sizes{padding:12px 16px 4px;background:var(--card);border-bottom:1px solid var(--line)}
+.dimline{margin:8px 2px 6px;font-size:14px;color:var(--mute)}
+.dimline b{color:var(--ink);white-space:nowrap}
+.pick{padding:16px}
+.pick h2{font-size:20px;margin:4px 0 10px}
+#presets{margin-bottom:12px}
+#q{margin-bottom:8px}
+.cat{margin-top:18px}
+.cat h3{font-size:16px;color:var(--mute);font-family:var(--font);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.cat h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.item{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .nm{flex:1}
+.item .nm b{display:block;font-weight:400}
+.item .nm span{font-size:13px;color:var(--mute);white-space:nowrap}
+.item.has .nm b{font-weight:600}
+.step{display:flex;align-items:center;gap:2px;flex:none}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:22px;line-height:1;color:var(--blue)}
+.step button:disabled{opacity:.35}
+.step output{width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.empty{padding:24px 0;color:var(--mute)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:12px;background:var(--card);border-top:1px solid var(--line);
+  padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.bar div{flex:1;line-height:1.3}
+.bar b{display:block;font-family:var(--head);font-weight:500}
+.bar span{font-size:14px;color:var(--mute)}
+.clear{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:8px}
+@media(max-width:899px){.left{display:contents}}
+@media(min-width:900px){
+  main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 24px;padding:16px 16px 110px}
+  .left{position:sticky;top:72px;align-self:start}
+  .view{position:relative;top:0;height:calc(100vh - 250px);border-radius:var(--r) var(--r) 0 0;border:1px solid var(--line)}
+  .sizes{border:1px solid var(--line);border-top:0;border-radius:0 0 var(--r) var(--r)}
+  .pick{padding:0 0 16px}
+  .bar{left:50%;transform:translateX(-50%);max-width:1240px;border-radius:16px 16px 0 0;border:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="./" aria-label="กลับหน้าแรก">‹</a>
+  <div class="grow"><b>คำนวณขนาดห้องด้วย AR</b><span>คอนเซปต์ 1 · Size Simulator (เดโม)</span></div>
+  <span class="brand">i-<i>S</i>tore</span>
+</header>
+
+<main>
+  <div class="left">
+    <section class="view">
+      <model-viewer id="mv" camera-controls touch-action="pan-y" interaction-prompt="none"
+        ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor"
+        shadow-intensity="0.8" shadow-softness="0.9" exposure="1.05" environment-image="neutral"
+        camera-orbit="-38deg 64deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 88deg auto"
+        alt="ห้องเก็บของจำลองพร้อมของที่เลือก">
+        <button slot="ar-button" id="arBtn" class="btn or">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+          ดูในพื้นที่จริง
+        </button>
+      </model-viewer>
+      <div class="res" id="res"><span class="k" id="resK">แนะนำ</span><b id="resA">–</b><em id="resSub"></em></div>
+      <div class="noar" id="noar" hidden>AR ใช้ได้บนมือถือ (HTTPS) · ลากเพื่อหมุนดู</div>
+      <div class="warnchip" id="warn" hidden></div>
+    </section>
+    <section class="sizes" aria-label="เลือกขนาดห้อง">
+      <div class="chips" id="sizes" role="group"></div>
+      <p class="dimline" id="dimline"></p>
+    </section>
+  </div>
+
+  <section class="pick">
+    <h2>คุณจะฝากอะไรบ้าง</h2>
+    <div class="chips" id="presets" aria-label="ชุดของสำเร็จรูป"></div>
+    <input id="q" type="search" placeholder="ค้นหา เช่น ตู้เย็น, กล่อง, โซฟา" aria-label="ค้นหาของ">
+    <div id="list"></div>
+    <p class="note" style="margin-top:16px">ขนาดห้องในเดโมเป็นค่าสมมติ (เพดาน 2.4 ม.) ระหว่างรอขนาดจริงจาก i-Store · ขนาดของแต่ละชิ้นเป็นค่าเฉลี่ยทั่วไป</p>
+  </section>
+</main>
+
+<footer class="bar">
+  <div><b id="cnt">0 ชิ้น</b><span id="vol">0 ลบ.ม.</span></div>
+  <button class="clear" id="clear">ล้าง</button>
+  <button class="btn" id="book">จองขนาดนี้</button>
+</footer>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <h3 id="shT">สรุปก่อนจอง</h3>
+    <p class="note">ในเวอร์ชันจริง ปุ่มนี้จะส่งข้อมูลด้านล่างต่อไปที่หน้าจองของ i-Store หรือ LINE OA ให้พนักงานติดต่อกลับ</p>
+    <pre id="summary"></pre>
+    <div class="row"><button class="btn ghost" id="copy">คัดลอกข้อความ</button><button class="btn" id="close">ปิด</button></div>
+  </div>
+</div>
+
+<div class="phoneqr"><div class="qr"></div><div><b>เปิดบนมือถือ</b><span>สแกนเพื่อลองวางห้องขนาดจริงด้วย AR</span></div></div>
+
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const H = 2.4;              // assumed ceiling height (m)
+const MAXFILL = 0.85;       // skip a size when the items' volume is above this share of the room
+// Assumed unit footprints (m) until i-Store sends real dimensions.
+const SIZES = [
+  {a:0.5,w:1.0,d:0.5},{a:1,w:1.0,d:1.0},{a:1.5,w:1.5,d:1.0},{a:3,w:2.0,d:1.5},{a:5,w:2.5,d:2.0},
+  {a:7.5,w:3.0,d:2.5},{a:10,w:4.0,d:2.5},{a:15,w:5.0,d:3.0},{a:25,w:5.0,d:5.0}];
+const CATS = [
+  {id:'bed',n:'ห้องนอน',c:'#6f9bd6'},{id:'liv',n:'ห้องนั่งเล่น',c:'#f2a65e'},{id:'kit',n:'ครัวและห้องกินข้าว',c:'#7fbf95'},
+  {id:'off',n:'ออฟฟิศและเอกสาร',c:'#a995d6'},{id:'box',n:'กล่องและของอื่น ๆ',c:'#c9a27a'}];
+// [w, d, h] in cm; up = keep upright (only turn around the vertical axis)
+const ITEMS = [
+  {id:'mat6',c:'bed',n:'ที่นอน 6 ฟุต',s:[180,200,30]},
+  {id:'mat5',c:'bed',n:'ที่นอน 5 ฟุต',s:[150,200,30]},
+  {id:'mat35',c:'bed',n:'ที่นอน 3.5 ฟุต',s:[105,200,25]},
+  {id:'frame',c:'bed',n:'โครงเตียง (ถอดแล้ว)',s:[200,45,40]},
+  {id:'ward2',c:'bed',n:'ตู้เสื้อผ้า 2 บาน',s:[100,60,200],up:1},
+  {id:'ward3',c:'bed',n:'ตู้เสื้อผ้า 3 บาน',s:[150,60,200],up:1},
+  {id:'dress',c:'bed',n:'โต๊ะเครื่องแป้ง',s:[100,45,75]},
+  {id:'night',c:'bed',n:'ตู้ข้างเตียง',s:[45,40,50]},
+  {id:'sofa3',c:'liv',n:'โซฟา 3 ที่นั่ง',s:[200,90,85]},
+  {id:'sofa2',c:'liv',n:'โซฟา 2 ที่นั่ง',s:[150,85,85]},
+  {id:'arm',c:'liv',n:'อาร์มแชร์',s:[80,80,85]},
+  {id:'coffee',c:'liv',n:'โต๊ะกลาง',s:[110,60,45]},
+  {id:'tvst',c:'liv',n:'ชั้นวางทีวี',s:[160,40,50]},
+  {id:'tv',c:'liv',n:'ทีวี 55 นิ้ว (ในกล่อง)',s:[135,15,85],up:1},
+  {id:'shelf',c:'liv',n:'ชั้นหนังสือ',s:[80,30,180],up:1},
+  {id:'fridge',c:'kit',n:'ตู้เย็น 2 ประตู',s:[70,70,170],up:1},
+  {id:'wash',c:'kit',n:'เครื่องซักผ้า',s:[60,60,85],up:1},
+  {id:'micro',c:'kit',n:'ไมโครเวฟ',s:[50,40,30]},
+  {id:'dtable',c:'kit',n:'โต๊ะกินข้าว 4 ที่นั่ง',s:[120,75,75]},
+  {id:'dchair',c:'kit',n:'เก้าอี้กินข้าว',s:[45,50,90]},
+  {id:'desk',c:'off',n:'โต๊ะทำงาน',s:[120,60,75]},
+  {id:'ochair',c:'off',n:'เก้าอี้สำนักงาน',s:[65,65,110],up:1},
+  {id:'cab',c:'off',n:'ตู้เอกสาร 4 ลิ้นชัก',s:[47,62,132],up:1},
+  {id:'mon',c:'off',n:'จอคอมพิวเตอร์ (ในกล่อง)',s:[70,20,50],up:1},
+  {id:'doc',c:'off',n:'กล่องเอกสาร',s:[40,32,26]},
+  {id:'boxs',c:'box',n:'กล่องเล็ก',s:[40,30,30]},
+  {id:'boxm',c:'box',n:'กล่องกลาง',s:[50,40,40]},
+  {id:'boxl',c:'box',n:'กล่องใหญ่',s:[60,45,45]},
+  {id:'suit',c:'box',n:'กระเป๋าเดินทาง',s:[50,30,75]},
+  {id:'bike',c:'box',n:'จักรยาน',s:[170,60,100],up:1},
+  {id:'golf',c:'box',n:'ถุงกอล์ฟ',s:[35,35,125]},
+  {id:'wine',c:'box',n:'ลังไวน์ 12 ขวด',s:[35,27,33]}];
+const PRESETS = [
+  {n:'คอนโดสตูดิโอ',q:{mat5:1,frame:1,ward2:1,sofa2:1,coffee:1,tv:1,tvst:1,fridge:1,micro:1,boxm:8,suit:2}},
+  {n:'คอนโด 1 ห้องนอน',q:{mat6:1,frame:1,ward3:1,night:2,sofa3:1,coffee:1,tv:1,tvst:1,fridge:1,wash:1,micro:1,dtable:1,dchair:2,boxm:12,boxl:4,suit:2}},
+  {n:'บ้าน 2 ห้องนอน',q:{mat6:1,mat35:1,frame:2,ward3:1,ward2:1,dress:1,night:2,sofa3:1,arm:1,coffee:1,tv:1,tvst:1,shelf:2,fridge:1,wash:1,micro:1,dtable:1,dchair:4,boxm:20,boxl:8,suit:3,bike:1}},
+  {n:'ออฟฟิศเล็ก / เอกสาร',q:{desk:2,ochair:2,cab:2,mon:2,doc:30,boxl:4}},
+  {n:'ของตามฤดูกาล',q:{boxs:6,boxm:4,suit:2,golf:1}},
+  {n:'สะสมไวน์',q:{wine:20}}];
+const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const catOf = Object.fromEntries(CATS.map(c => [c.id, c]));
+const fmt = (n, dp = 1) => n.toLocaleString('th-TH', {maximumFractionDigits: dp});
+const volOf = it => it.s[0] * it.s[1] * it.s[2] / 1e6;
+
+const S = {qty: store.get('istore-size-qty', null) || {...PRESETS[1].q}, pick: null, q: '', preset: store.get('istore-size-qty', null) ? -1 : 1};
+
+/* ---------- packing: heightmap over a floor grid, back-to-front, stacking up to the ceiling ---------- */
+function packOnce(list, U, lam) {
+  const cell = Math.max(0.1, Math.sqrt(U.a) / 25);
+  const nx = Math.floor(U.w / cell + 1e-6), nz = Math.floor(U.d / cell + 1e-6);
+  const hm = new Float32Array(nx * nz);
+  const placed = [], left = [];
+  const sorted = [...list].sort((a, b) => volOf(b) - volOf(a));
+  for (const it of sorted) {
+    const [w, d, h] = it.s.map(v => v / 100);
+    const ors = it.up ? [[w, d, h], [d, w, h]] : [[w, d, h], [d, w, h], [w, h, d], [h, w, d], [d, h, w], [h, d, w]];
+    let best = null;
+    for (const [ow, od, oh] of ors) {
+      const fw = Math.ceil(ow / cell - 1e-6), fd = Math.ceil(od / cell - 1e-6);
+      if (fw > nx || fd > nz || oh > H - 0.02) continue;
+      for (let j = 0; j <= nz - fd; j++) for (let i = 0; i <= nx - fw; i++) {
+        let z0 = 0;
+        for (let jj = j; jj < j + fd; jj++) { const row = jj * nx; for (let ii = i; ii < i + fw; ii++) if (hm[row + ii] > z0) z0 = hm[row + ii]; }
+        const top = z0 + oh;
+        if (top > H - 0.02) continue;
+        const score = top + 0.3 * j * cell + 0.05 * i * cell + lam * ow * od; // lam: stand items on edge like movers do
+        if (!best || score < best.score) best = {score, i, j, fw, fd, z0, ow, od, oh};
+      }
+    }
+    if (!best) { left.push(it); continue; }
+    const b = best;
+    for (let jj = b.j; jj < b.j + b.fd; jj++) for (let ii = b.i; ii < b.i + b.fw; ii++) hm[jj * nx + ii] = b.z0 + b.oh;
+    placed.push({it, x: -U.w / 2 + (b.i + b.fw / 2) * cell, y: b.z0 + b.oh / 2, z: -U.d / 2 + (b.j + b.fd / 2) * cell, sx: b.ow, sy: b.oh, sz: b.od});
+  }
+  return {placed, left};
+}
+// Two greedy passes; keep the one that leaves fewer items out.
+function pack(list, U) {
+  let best = null;
+  for (const lam of [0.8, 0.3, 0]) { const r = packOnce(list, U, lam); if (!best || r.left.length < best.left.length) best = r; if (!best.left.length) break; }
+  return best;
+}
+
+/* ---------- a tiny glTF (GLB) writer: one unit cube, scaled per node ---------- */
+const CUBE = (() => {
+  const P = [], N = [], I = [];
+  for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
+    const u = (ax + 1) % 3, v = (ax + 2) % 3, b = P.length / 3;
+    for (const [a, c] of [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]]) {
+      const p = [0, 0, 0]; p[ax] = .5 * sg; p[u] = a * sg; p[v] = c; P.push(...p);
+      const n = [0, 0, 0]; n[ax] = sg; N.push(...n);
+    }
+    I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  const pos = new Float32Array(P), nor = new Float32Array(N), idx = new Uint16Array(I);
+  const bin = new Uint8Array(pos.byteLength + nor.byteLength + idx.byteLength);
+  bin.set(new Uint8Array(pos.buffer), 0); bin.set(new Uint8Array(nor.buffer), pos.byteLength); bin.set(new Uint8Array(idx.buffer), pos.byteLength * 2);
+  return {bin, pl: pos.byteLength, il: idx.byteLength};
+})();
+const hex = (h, a = 1) => [1, 3, 5].map(k => Math.pow(parseInt(h.substr(k, 2), 16) / 255, 2.2)).concat(a);
+
+function buildGLB(U, r) {
+  const mats = [], mi = new Map(), nodes = [];
+  const mat = (key, rgba) => {
+    if (!mi.has(key)) { mi.set(key, mats.length); mats.push({name: key, doubleSided: true, alphaMode: rgba[3] < 1 ? 'BLEND' : 'OPAQUE',
+      pbrMetallicRoughness: {baseColorFactor: rgba, metallicFactor: 0, roughnessFactor: 0.85}}); }
+    return mi.get(key);
+  };
+  const box = (x, y, z, sx, sy, sz, m) => nodes.push({mesh: m, translation: [x, y, z], scale: [Math.max(sx, .001), Math.max(sy, .001), Math.max(sz, .001)]});
+  const w = U.w, d = U.d, t = 0.035;
+  const floor = mat('floor', hex('#dfe5ed')), grid = mat('grid', hex('#F58220', 0.55)), wall = mat('wall', hex('#034EA2', 0.14)), edge = mat('edge', hex('#F58220'));
+  box(0, 0.004, 0, w, 0.008, d, floor);
+  for (let x = 1; x < w - 0.01; x++) box(-w / 2 + x, 0.009, 0, 0.012, 0.002, d, grid);
+  for (let z = 1; z < d - 0.01; z++) box(0, 0.009, -d / 2 + z, w, 0.002, 0.012, grid);
+  box(0, H / 2, -d / 2, w, H, 0.01, wall); box(-w / 2, H / 2, 0, 0.01, H, d, wall); box(w / 2, H / 2, 0, 0.01, H, d, wall);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(sx * w / 2, H / 2, sz * d / 2, t, H, t, edge);
+  for (const y of [t / 2, H]) { for (const sz of [-1, 1]) box(0, y, sz * d / 2, w, t, t, edge); for (const sx of [-1, 1]) box(sx * w / 2, y, 0, t, t, d, edge); }
+  for (const p of r.placed) box(p.x, p.y, p.z, p.sx - 0.02, p.sy - 0.02, p.sz - 0.02, mat(p.it.c, hex(catOf[p.it.c].c)));
+  // items that do not fit: lined up in red in front of the open side
+  let lx = -w / 2, lz = d / 2 + 0.4, rowD = 0;
+  const rowW = Math.max(w, 2.5), bad = mat('bad', hex('#e5484d'));
+  for (const it of r.left) {
+    const [a, b, c] = it.s.map(v => v / 100);
+    const sw = Math.max(a, b), sd = Math.min(a, b);
+    if (lx + sw > -w / 2 + rowW && lx > -w / 2) { lx = -w / 2; lz += rowD + 0.15; rowD = 0; }
+    box(lx + sw / 2, c / 2, lz + sd / 2, sw - 0.02, c - 0.02, sd - 0.02, bad);
+    lx += sw + 0.1; rowD = Math.max(rowD, sd);
+  }
+  const meshes = mats.map((_, k) => ({primitives: [{attributes: {POSITION: 0, NORMAL: 1}, indices: 2, material: k}]}));
+  const gltf = {
+    asset: {version: '2.0', generator: 'istore-ar-demo'}, scene: 0, scenes: [{nodes: nodes.map((_, k) => k)}], nodes, meshes, materials: mats,
+    buffers: [{byteLength: CUBE.bin.byteLength}],
+    bufferViews: [{buffer: 0, byteOffset: 0, byteLength: CUBE.pl, target: 34962}, {buffer: 0, byteOffset: CUBE.pl, byteLength: CUBE.pl, target: 34962},
+      {buffer: 0, byteOffset: CUBE.pl * 2, byteLength: CUBE.il, target: 34963}],
+    accessors: [{bufferView: 0, componentType: 5126, count: 24, type: 'VEC3', min: [-.5, -.5, -.5], max: [.5, .5, .5]},
+      {bufferView: 1, componentType: 5126, count: 24, type: 'VEC3'}, {bufferView: 2, componentType: 5123, count: 36, type: 'SCALAR'}]};
+  let js = new TextEncoder().encode(JSON.stringify(gltf));
+  const jl = Math.ceil(js.length / 4) * 4, jp = new Uint8Array(jl).fill(0x20); jp.set(js); js = jp;
+  const total = 12 + 8 + jl + 8 + CUBE.bin.byteLength, out = new ArrayBuffer(total), dv = new DataView(out);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); new Uint8Array(out, 20, jl).set(js);
+  dv.setUint32(20 + jl, CUBE.bin.byteLength, true); dv.setUint32(24 + jl, 0x004E4942, true); new Uint8Array(out, 28 + jl).set(CUBE.bin);
+  return new Blob([out], {type: 'model/gltf-binary'});
+}
+
+/* ---------- state → result ---------- */
+const listItems = () => Object.entries(S.qty).flatMap(([id, n]) => byId[id] ? Array(n).fill(byId[id]) : []);
+let R = null, modelURL = null;
+function compute() {
+  const list = listItems(), vol = list.reduce((s, it) => s + volOf(it), 0), cache = {};
+  let rec = null;
+  if (list.length) for (let k = 0; k < SIZES.length; k++) {
+    const U = SIZES[k]; if (vol > U.a * H * MAXFILL) continue;
+    cache[k] = pack(list, U); if (!cache[k].left.length) { rec = k; break; }
+  }
+  const shown = S.pick != null ? S.pick : rec != null ? rec : list.length ? SIZES.length - 1 : 3;
+  const r = cache[shown] || pack(list, SIZES[shown]);
+  R = {list, vol, rec, shown, r};
+  render();
+  const url = URL.createObjectURL(buildGLB(SIZES[shown], r));
+  $('mv').setAttribute('src', url);
+  if (modelURL) setTimeout(((u) => () => URL.revokeObjectURL(u))(modelURL), 4000);
+  modelURL = url;
+  store.set('istore-size-qty', S.qty);
+}
+let ct; const recompute = () => { clearTimeout(ct); ct = setTimeout(compute, 120); };
+
+function render() {
+  const {list, vol, rec, shown, r} = R, U = SIZES[shown], uv = U.a * H;
+  const pct = Math.round(vol / uv * 100);
+  if (!list.length) { $('resK').textContent = 'ยังไม่ได้เลือกของ'; $('resA').textContent = fmt(U.a) + ' ตร.ม.'; $('resSub').textContent = 'เลือกชุดสำเร็จหรือเพิ่มของด้านล่าง'; }
+  else if (rec == null) { $('resK').textContent = 'ของเยอะกว่าห้องใหญ่สุด'; $('resA').textContent = 'เกิน 25 ตร.ม.'; $('resSub').textContent = 'แนะนำเช่า 2 ห้อง หรือคุยกับพนักงาน'; }
+  else if (shown === rec) { $('resK').textContent = 'แนะนำ'; $('resA').textContent = fmt(U.a) + ' ตร.ม.'; $('resSub').textContent = `ใช้พื้นที่ราว ${pct}%`; }
+  else { $('resK').textContent = `กำลังดู (แนะนำ ${fmt(SIZES[rec].a)})`; $('resA').textContent = fmt(U.a) + ' ตร.ม.'; $('resSub').textContent = r.left.length ? 'เล็กเกินไป' : `ใช้พื้นที่ราว ${pct}% (ใหญ่กว่าที่ต้องใช้)`; }
+  $('warn').hidden = !r.left.length;
+  $('warn').textContent = `ห้องนี้ใส่ไม่ได้ ${r.left.length} ชิ้น (สีแดงด้านหน้า) ลองเลือกขนาดใหญ่ขึ้น`;
+  $('sizes').innerHTML = SIZES.map((z, k) => `<button class="chip${k === shown ? ' on' : ''}${k === rec ? ' rec' : ''}" data-k="${k}" aria-pressed="${k === shown}">${fmt(z.a)} ตร.ม.${k === rec ? '<small>แนะนำ</small>' : ''}</button>`).join('');
+  $('dimline').innerHTML = `ห้อง <b>${fmt(U.w)} × ${fmt(U.d)} × ${fmt(H)} ม.</b> · ปริมาตร <b>${fmt(uv)} ลบ.ม.</b> · ของ <b>${fmt(vol)} ลบ.ม.</b>`;
+  $('cnt').textContent = `${list.length} ชิ้น`;
+  $('vol').textContent = list.length ? `ราว ${fmt(vol)} ลบ.ม. · ห้อง ${fmt(U.a)} ตร.ม.` : 'ยังไม่ได้เลือกของ';
+  $('book').disabled = !list.length || !!r.left.length;
+  const on = $('sizes').querySelector('.on'), sc = $('sizes');
+  if (on) sc.scrollLeft = on.offsetLeft - sc.clientWidth / 2 + on.offsetWidth / 2;
+  renderList();
+}
+
+function renderList() {
+  $('presets').innerHTML = PRESETS.map((p, k) => `<button class="chip${k === S.preset ? ' on' : ''}" data-p="${k}">${esc(p.n)}</button>`).join('');
+  const q = S.q.trim();
+  const html = CATS.map(c => {
+    const rows = ITEMS.filter(it => it.c === c.id && (!q || it.n.includes(q))).map(it => {
+      const n = S.qty[it.id] || 0;
+      return `<div class="item${n ? ' has' : ''}"><div class="nm"><b>${esc(it.n)}</b><span>${it.s.join(' × ')} ซม.</span></div>
+        <div class="step"><button data-id="${it.id}" data-d="-1" aria-label="ลด ${esc(it.n)}"${n ? '' : ' disabled'}>−</button><output>${n}</output><button data-id="${it.id}" data-d="1" aria-label="เพิ่ม ${esc(it.n)}">+</button></div></div>`;
+    }).join('');
+    return rows ? `<div class="cat"><h3><i style="background:${c.c}"></i>${esc(c.n)}</h3>${rows}</div>` : '';
+  }).join('');
+  $('list').innerHTML = html || `<p class="empty">ไม่พบ "${esc(q)}" ลองคำอื่น หรือใช้กล่องขนาดใกล้เคียงแทน</p>`;
+}
+
+/* ---------- events ---------- */
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  const id = b.dataset.id, n = Math.max(0, (S.qty[id] || 0) + Number(b.dataset.d));
+  if (n) S.qty[id] = n; else delete S.qty[id];
+  S.pick = null; S.preset = -1; renderList(); recompute();
+});
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  S.preset = +b.dataset.p; S.qty = {...PRESETS[S.preset].q}; S.pick = null; compute();
+  toast(`โหลดชุด "${PRESETS[S.preset].n}" แล้ว ปรับจำนวนได้ด้านล่าง`);
+});
+$('sizes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  S.pick = +b.dataset.k === R.rec ? null : +b.dataset.k; compute();
+});
+$('q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('clear').addEventListener('click', () => { S.qty = {}; S.pick = null; S.preset = -1; compute(); });
+$('book').addEventListener('click', () => {
+  const U = SIZES[R.shown], counts = Object.entries(S.qty).map(([id, n]) => `• ${byId[id].n} × ${n}`).join('\n');
+  $('summary').textContent = `ขอจองห้องเก็บของ ${fmt(U.a)} ตร.ม. (${fmt(U.w)} × ${fmt(U.d)} × ${fmt(H)} ม.)\nของ ${R.list.length} ชิ้น ราว ${fmt(R.vol)} ลบ.ม. ใช้พื้นที่ราว ${Math.round(R.vol / (U.a * H) * 100)}%\n\n${counts}`;
+  $('sheet').hidden = false; $('close').focus();
+});
+$('close').addEventListener('click', () => { $('sheet').hidden = true; });
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('sheet').hidden = true; });
+$('copy').addEventListener('click', () => {
+  navigator.clipboard?.writeText($('summary').textContent).then(() => toast('คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้ ลองเลือกข้อความเอง'));
+});
+const mv = $('mv');
+mv.addEventListener('load', () => { $('noar').hidden = !!mv.canActivateAR; });
+mv.addEventListener('ar-status', e => { if (e.detail.status === 'failed') toast('เปิด AR ไม่สำเร็จ ลองใหม่ หรือใช้ Chrome บน Android / Safari บน iPhone', 4000); });
+
+compute();
+phoneQR();
+}
+</script>
+</body>
+</html>

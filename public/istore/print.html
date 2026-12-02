@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ป้าย QR · i-Store AR Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.bar{max-width:1000px;margin:0 auto;padding:20px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.bar h1{font-size:24px}
+.bar p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:44em}
+.warn{max-width:1000px;margin:0 auto 12px;padding:10px 16px;background:var(--or-t);border-radius:12px;font-size:15px}
+.grid{max-width:1000px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.poster{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.poster .hd{background:var(--blue);color:#fff;padding:16px}
+.poster .hd b{display:block;font-family:var(--head);font-weight:600;font-size:26px}
+.poster .hd span{font-size:15px;color:#dbe6f5}
+.poster .qr{display:grid;place-items:center;padding:22px 0 8px}
+.poster .qr img,.poster .qr canvas{width:220px;height:220px}
+.poster p{margin:6px 20px 0;font-family:var(--head);font-weight:500;font-size:19px}
+.poster small{display:block;margin:6px 20px 18px;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.poster.or .hd{background:var(--or)}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  body{background:#fff}.bar,.warn,.phoneqr{display:none}
+  .grid{display:block;padding:0}.poster{box-shadow:none;border:2px solid #dde5ef;margin:0 auto 24px;max-width:13cm;page-break-after:always}
+  .poster .hd,.poster.or .hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><h1>ป้าย QR สำหรับทดลองนำทาง</h1>
+  <p>พิมพ์แล้วติดตามจุดในออฟฟิศ: ทางเข้า 1 จุด และหัวโซน A, B, C เดินตามลำดับเหมือนผังในเดโม (ทางเข้า → ทางเดินหลัก → หัวโซน)</p></div>
+  <button class="btn" id="print">พิมพ์ป้าย</button>
+</div>
+<div class="warn" id="warn" hidden>หน้านี้เปิดจาก localhost โค้ด QR จะใช้กับมือถือไม่ได้ ให้เปิดหน้านี้จากลิงก์ HTTPS (npm run tunnel หรือ Vercel) แล้วค่อยพิมพ์</div>
+<div class="grid" id="grid"></div>
+<script src="common.js"></script>
+<script>
+{
+const base = location.origin + location.pathname.replace(/print(\.html)?$/, '');
+const P = [
+  {id: 'entrance', t: 'ทางเข้าสาขา', s: 'สแกนเพื่อนำทางไปห้องของคุณ', u: base + 'nav?at=entrance'},
+  {id: 'cp-A', t: 'หัวโซน A', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-A'},
+  {id: 'cp-B', t: 'หัวโซน B', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-B'},
+  {id: 'cp-C', t: 'หัวโซน C', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-C'},
+  {id: 'size', t: 'ห้องขนาดไหนถึงพอ?', s: 'ลองวางห้องเก็บของขนาดจริงในบ้านคุณด้วย AR', u: base + 'size', or: 1}];
+document.getElementById('grid').innerHTML = P.map(p => `<div class="poster${p.or ? ' or' : ''}"><div class="hd"><b>${esc(p.t)}</b><span>i-Store · AR Demo</span></div>
+  <div class="qr" id="q-${p.id}"></div><p>${esc(p.s)}</p><small>${esc(p.u)}</small></div>`).join('');
+P.forEach(p => drawQR(document.getElementById('q-' + p.id), p.u, 220).catch(() => {}));
+document.getElementById('warn').hidden = !/^http:\/\/(localhost|127\.)/.test(location.href);
+document.getElementById('print').addEventListener('click', () => window.print());
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#034EA2">
+<title>i-Store AR Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.hero{background:var(--blue);color:#fff;padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 96px}
+.hero .in{max-width:1100px;margin:0 auto}
+.hero h1{font-size:clamp(30px,5.4vw,50px);margin:18px 0 12px}
+.hero p{margin:0;color:#dbe6f5;font-size:18px;max-width:40em}
+.demos{max-width:1100px;margin:-64px auto 0;padding:0 max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.demo{display:flex;flex-direction:column;background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;color:var(--ink);text-decoration:none}
+.demo .pic{height:180px;background:var(--blue-t);position:relative}
+.demo .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.demo .tx{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.demo small{color:var(--or-d);font-family:var(--head);font-weight:500;font-size:15px}
+.demo h2{font-size:24px}
+.demo p{margin:0 0 10px;color:var(--mute)}
+.demo .btn{align-self:flex-start;margin-top:auto}
+.how{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px) 56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how h3{font-size:17px;margin-bottom:4px}
+.how p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:760px){.demos,.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <span class="brand">i-<i>S</i>tore</span> <span style="color:#cddcf0;margin-left:8px">AR Demo · ต้นแบบเพื่อนำเสนอ</span>
+  <h1>ลองใช้งานจริงบนมือถือ<br>ทั้งก่อนเช่าและในสาขา</h1>
+  <p>สองเดโมจากข้อเสนอคอนเซปต์ เปิดผ่านเว็บได้เลย ไม่ต้องติดตั้งแอป</p>
+</div></header>
+
+<section class="demos">
+  <a class="demo" href="size">
+    <div class="pic"><svg viewBox="0 -32 400 200" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <polygon points="200,150 300,100 200,50 100,100" fill="#fff1e4"/>
+      <polygon points="100,100 200,50 200,-20 100,30" fill="#034EA2" fill-opacity=".10"/>
+      <polygon points="200,50 300,100 300,30 200,-20" fill="#034EA2" fill-opacity=".16"/>
+      <g fill="none" stroke="#F58220" stroke-width="3" stroke-linejoin="round"><polygon points="200,150 300,100 200,50 100,100"/><path d="M100,100V30M300,100V30M200,150V80" stroke-dasharray="7 6"/><path d="M200,50V-20"/></g>
+      <polygon points="150,112 190,92 190,62 150,82" fill="#6f9bd6"/><polygon points="190,92 215,105 215,75 190,62" fill="#4f7fc0"/><polygon points="150,82 190,62 215,75 175,95" fill="#9dbbe6"/>
+      <polygon points="215,118 245,103 245,88 215,103" fill="#c9a27a"/><polygon points="245,103 262,111 262,96 245,88" fill="#a98258"/><polygon points="215,103 245,88 262,96 232,111" fill="#dfc29f"/>
+      <g fill="#0f1e33" fill-opacity=".75"><circle cx="330" cy="70" r="7"/><rect x="323" y="79" width="14" height="30" rx="5"/><rect x="325" y="106" width="10" height="28" rx="3"/></g>
+    </svg></div>
+    <div class="tx"><small>คอนเซปต์ 1 · ก่อนเช่า</small><h2>AR Size Simulator</h2>
+      <p>เลือกของที่จะฝาก ระบบจัดของลงห้องแบบ 3D แนะนำขนาดที่พอดี แล้ววางห้องขนาดจริงลงบนพื้นบ้านด้วย AR</p>
+      <span class="btn or">ลองคำนวณขนาดห้อง</span></div>
+  </a>
+  <a class="demo" href="nav?at=entrance">
+    <div class="pic"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect x="30" y="20" width="340" height="140" rx="8" fill="#fff" stroke="#dde5ef" stroke-width="2"/>
+      <rect x="40" y="118" width="320" height="22" fill="#e8f0fa"/>
+      <g fill="#e8f0fa"><rect x="100" y="30" width="22" height="90"/><rect x="190" y="30" width="22" height="90"/><rect x="280" y="30" width="22" height="90"/></g>
+      <g fill="#f7f9fc" stroke="#dde5ef" stroke-width="1.5"><rect x="72" y="36" width="26" height="22" rx="2"/><rect x="72" y="62" width="26" height="22" rx="2"/><rect x="72" y="88" width="26" height="22" rx="2"/><rect x="124" y="36" width="26" height="22" rx="2"/><rect x="124" y="88" width="26" height="22" rx="2"/><rect x="162" y="36" width="26" height="22" rx="2"/><rect x="162" y="88" width="26" height="22" rx="2"/><rect x="214" y="36" width="26" height="22" rx="2"/><rect x="214" y="62" width="26" height="22" rx="2"/><rect x="214" y="88" width="26" height="22" rx="2"/><rect x="252" y="62" width="26" height="22" rx="2"/><rect x="304" y="36" width="26" height="22" rx="2"/><rect x="304" y="88" width="26" height="22" rx="2"/></g>
+      <rect x="162" y="62" width="26" height="22" rx="2" fill="#F58220"/>
+      <path d="M56,160V129H201V73H190" fill="none" stroke="#F58220" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="56" cy="150" r="9" fill="#034EA2" stroke="#fff" stroke-width="3"/>
+    </svg></div>
+    <div class="tx"><small>คอนเซปต์ 2 · หลังเช่า</small><h2>นำทางในสาขา</h2>
+      <p>สแกน QR ที่ทางเข้า ใส่เลขห้อง แล้วเดินตามผัง คำบอกทาง และลูกศรบนกล้อง ระหว่างทางสแกนจุดเช็กอินเพื่อยืนยันตำแหน่ง</p>
+      <span class="btn">ลองนำทาง</span></div>
+  </a>
+</section>
+
+<section class="how">
+  <div><h3>เปิดบนมือถือ</h3><p>กล้อง เซนเซอร์ และ AR ต้องใช้ลิงก์ HTTPS (Vercel หรือ ngrok) บนคอมจะเห็นโค้ด QR มุมขวาล่างไว้สแกน</p></div>
+  <div><h3>AR ที่รองรับ</h3><p>iPhone ใช้ Safari (AR Quick Look) ส่วน Android ใช้ Chrome บนเครื่องที่รองรับ ARCore</p></div>
+  <div><h3>ทดลองนำทางในออฟฟิศ</h3><p><a href="print">พิมพ์ป้าย QR</a> ทางเข้าและหัวโซน ไปติดตามจุดต่าง ๆ แล้วเดินลองเหมือนอยู่ในสาขาจริง</p></div>
+</section>
+
+<div class="phoneqr"><div class="qr"></div><div><b>เปิดบนมือถือ</b><span>สแกนเพื่อลองเดโมบนมือถือ</span></div></div>
+<script src="common.js"></script>
+<script>phoneQR();</script>
+</body>
+</html>

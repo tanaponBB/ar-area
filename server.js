@@ -17,7 +17,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const KEY_FILE = path.join(__dirname, '.admin-key');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+  '.glb': 'model/gltf-binary', '.otf': 'font/otf', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 
 let ADMIN_KEY = process.env.ADMIN_KEY || '';
 if (!ADMIN_KEY) {
@@ -29,6 +29,10 @@ http.createServer(async (req, res) => {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end('Bad request'); }
   if (p.startsWith('/api/')) { const [route, id] = routeOf(p); return handle(req, res, route, id, ADMIN_KEY); }
+  // folders need a trailing slash so relative links work: /istore → /istore/
+  if (!p.endsWith('/') && !path.extname(p) && fs.existsSync(path.join(PUBLIC, p, 'index.html'))) {
+    res.writeHead(308, { Location: p + '/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }); return res.end();
+  }
   // clean URLs like Vercel: /admin → admin.html
   if (p.endsWith('/')) p += 'index.html';
   else if (!path.extname(p)) p += '.html';
@@ -40,12 +44,13 @@ http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': 'no-store',
-      'Permissions-Policy': 'camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self)',
+      'Permissions-Policy': 'camera=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), xr-spatial-tracking=(self)',
     });
     res.end(buf);
   });
 }).listen(PORT, () => {
   console.log(`\n  Pin Hunt AR running at http://localhost:${PORT}`);
+  console.log(`  i-Store demo: http://localhost:${PORT}/istore/`);
   console.log(`  Admin:  http://localhost:${PORT}/admin   key: ${process.env.ADMIN_KEY ? '(from ADMIN_KEY)' : ADMIN_KEY + '  (saved in .admin-key)'}`);
   console.log(`  Data:   ${getStore().kind === 'redis' ? 'Upstash Redis' : 'data/pins.json'}`);
   if (process.argv.includes('--tunnel')) startTunnel();
@@ -71,6 +76,7 @@ function startTunnel() {
       console.log(`  Phone (Atrium poster):   ${u}/?at=atrium`);
       console.log(`  Real mall coordinates:   ${u}/?at=gate-a&layout=mall`);
       console.log(`  Admin:                   ${u}/admin`);
+      console.log(`  i-Store AR demo:         ${u}/istore/   (QR posters: ${u}/istore/print)`);
       console.log(`\n  Open ${u} on this Mac (wide window) to get a QR code for your phone.\n`);
     } catch (e) { /* ngrok still starting */ }
   }, 1000);

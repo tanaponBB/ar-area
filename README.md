@@ -15,6 +15,12 @@ server.js        local dev server (+ ngrok tunnel)
 vercel.json      Vercel config
 ```
 
+## i-Store AR demo
+
+A second demo for the i-Store Self Storage pitch lives in `public/istore/` and deploys with this site:
+AR Size Simulator (`/istore/size`), in-branch navigation (`/istore/nav?at=entrance`) and printable QR posters (`/istore/print`).
+See [docs/istore-demo.md](docs/istore-demo.md).
+
 ## Deploy to Vercel
 
 1. **Import the repo**: vercel.com → *Add New → Project* → pick this GitHub repo.
