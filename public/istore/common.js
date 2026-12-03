@@ -26,9 +26,9 @@
     const box = document.querySelector('.phoneqr');
     if (!box || !matchMedia('(min-width:1100px) and (hover:hover)').matches) return;
     const target = url || location.href;
-    if (!box.querySelector('.qx')) { const x = document.createElement('button'); x.className = 'qx'; x.setAttribute('aria-label', 'ซ่อน'); x.textContent = '×'; x.onclick = () => box.classList.add('empty'); box.appendChild(x); }
+    if (!box.querySelector('.qx')) { const x = document.createElement('button'); x.className = 'qx'; x.setAttribute('aria-label', 'Hide'); x.textContent = '×'; x.onclick = () => box.classList.add('empty'); box.appendChild(x); }
     if (/^http:\/\/(localhost|127\.)/.test(target)) {
-      box.querySelector('span').textContent = 'มือถือเปิด localhost ไม่ได้ ใช้ npm run tunnel หรือ deploy ขึ้น Vercel แล้วเปิดลิงก์ HTTPS';
+      box.querySelector('span').textContent = 'Phones cannot open localhost. Use npm run tunnel or the deployed HTTPS link.';
     }
     window.drawQR(box.querySelector('.qr'), target, 112).catch(() => box.classList.add('empty'));
   };

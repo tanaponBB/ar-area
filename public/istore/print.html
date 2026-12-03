@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ป้าย QR · i-Store AR Demo</title>
+<title>QR Signs · i-Store AR Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .bar{max-width:1000px;margin:0 auto;padding:20px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
@@ -33,22 +33,22 @@
 </head>
 <body>
 <div class="bar">
-  <div><h1>ป้าย QR สำหรับทดลองนำทาง</h1>
-  <p>พิมพ์แล้วติดตามจุดในออฟฟิศ: ทางเข้า 1 จุด และหัวโซน A, B, C เดินตามลำดับเหมือนผังในเดโม (ทางเข้า → ทางเดินหลัก → หัวโซน)</p></div>
-  <button class="btn" id="print">พิมพ์ป้าย</button>
+  <div><h1>QR signs for testing navigation</h1>
+  <p>Print and stick them up around the office: one entrance and the heads of zones A, B and C, in the same order as the demo map (entrance → main aisle → zone heads).</p></div>
+  <button class="btn" id="print">Print signs</button>
 </div>
-<div class="warn" id="warn" hidden>หน้านี้เปิดจาก localhost โค้ด QR จะใช้กับมือถือไม่ได้ ให้เปิดหน้านี้จากลิงก์ HTTPS (npm run tunnel หรือ Vercel) แล้วค่อยพิมพ์</div>
+<div class="warn" id="warn" hidden>This page is open on localhost, so the QR codes will not work on a phone. Open it from the HTTPS link (npm run tunnel or Vercel), then print.</div>
 <div class="grid" id="grid"></div>
 <script src="common.js"></script>
 <script>
 {
 const base = location.origin + location.pathname.replace(/print(\.html)?$/, '');
 const P = [
-  {id: 'entrance', t: 'ทางเข้าสาขา', s: 'สแกนเพื่อนำทางไปห้องของคุณ', u: base + 'nav?at=entrance'},
-  {id: 'cp-A', t: 'หัวโซน A', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-A'},
-  {id: 'cp-B', t: 'หัวโซน B', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-B'},
-  {id: 'cp-C', t: 'หัวโซน C', s: 'จุดเช็กอิน · สแกนเพื่อยืนยันตำแหน่ง', u: base + 'nav?at=cp-C'},
-  {id: 'size', t: 'ห้องขนาดไหนถึงพอ?', s: 'ลองวางห้องเก็บของขนาดจริงในบ้านคุณด้วย AR', u: base + 'size', or: 1}];
+  {id: 'entrance', t: 'Branch entrance', s: 'Scan for directions to your unit', u: base + 'nav?at=entrance'},
+  {id: 'cp-A', t: 'Zone A', s: 'Checkpoint · scan to confirm your position', u: base + 'nav?at=cp-A'},
+  {id: 'cp-B', t: 'Zone B', s: 'Checkpoint · scan to confirm your position', u: base + 'nav?at=cp-B'},
+  {id: 'cp-C', t: 'Zone C', s: 'Checkpoint · scan to confirm your position', u: base + 'nav?at=cp-C'},
+  {id: 'size', t: 'What size do you need?', s: 'Place a real-size storage unit in your home with AR', u: base + 'size', or: 1}];
 document.getElementById('grid').innerHTML = P.map(p => `<div class="poster${p.or ? ' or' : ''}"><div class="hd"><b>${esc(p.t)}</b><span>i-Store · AR Demo</span></div>
   <div class="qr" id="q-${p.id}"></div><p>${esc(p.s)}</p><small>${esc(p.u)}</small></div>`).join('');
 P.forEach(p => drawQR(document.getElementById('q-' + p.id), p.u, 220).catch(() => {}));

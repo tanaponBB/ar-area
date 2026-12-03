@@ -32,11 +32,11 @@ On Vercel it is served at `https://<your-app>.vercel.app/istore/` with the rest 
 **Navigation (`public/istore/nav.html`)**
 - Sample floor plan: 3 zones × 8 units (A-101 … C-108), 50 × 31 m.
 - Position comes from QR codes (`?at=entrance | cp-A | cp-B | cp-C`), scanned in the page (BarcodeDetector or jsQR) or with the phone's own camera app. The chosen unit is kept in localStorage, so a checkpoint QR opened from the camera app continues the route.
-- Camera arrow uses the **gyroscope only** (relative heading, no compass), because steel shutters make phone compasses unreliable indoors. "ตั้งทิศ" re-anchors it: face along the corridor and tap.
+- Camera arrow uses the **gyroscope only** (relative heading, no compass), because steel shutters make phone compasses unreliable indoors. "Re-aim" re-anchors it: face along the corridor and tap.
 - Only the destination unit is labelled on the map, matching the privacy rule in the proposal.
 
 ## Placeholder data to replace
 
 - Real unit dimensions per size (currently assumed, ceiling 2.4 m)
 - Real branch floor plans, unit positions and checkpoint locations
-- Booking hand-off (the "จองขนาดนี้" button only shows a summary) and real LINE login
+- Booking hand-off (the "Book this size" button only shows a summary) and real LINE login

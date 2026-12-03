@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <title>i-Store AR Demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 .hero{background:var(--blue);color:#fff;padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 96px}
@@ -31,9 +31,9 @@
 </head>
 <body>
 <header class="hero"><div class="in">
-  <span class="brand">i-<i>S</i>tore</span> <span style="color:#cddcf0;margin-left:8px">AR Demo · ต้นแบบเพื่อนำเสนอ</span>
-  <h1>ลองใช้งานจริงบนมือถือ<br>ทั้งก่อนเช่าและในสาขา</h1>
-  <p>สองเดโมจากข้อเสนอคอนเซปต์ เปิดผ่านเว็บได้เลย ไม่ต้องติดตั้งแอป</p>
+  <span class="brand">i-<i>S</i>tore</span> <span style="color:#cddcf0;margin-left:8px">AR Demo · pitch prototype</span>
+  <h1>Try it on your phone,<br>before renting and at the branch</h1>
+  <p>Two working demos from the concept proposal. They run in the browser, with no app to install.</p>
 </div></header>
 
 <section class="demos">
@@ -47,9 +47,9 @@
       <polygon points="215,118 245,103 245,88 215,103" fill="#c9a27a"/><polygon points="245,103 262,111 262,96 245,88" fill="#a98258"/><polygon points="215,103 245,88 262,96 232,111" fill="#dfc29f"/>
       <g fill="#0f1e33" fill-opacity=".75"><circle cx="330" cy="70" r="7"/><rect x="323" y="79" width="14" height="30" rx="5"/><rect x="325" y="106" width="10" height="28" rx="3"/></g>
     </svg></div>
-    <div class="tx"><small>คอนเซปต์ 1 · ก่อนเช่า</small><h2>AR Size Simulator</h2>
-      <p>เลือกของที่จะฝาก ระบบจัดของลงห้องแบบ 3D แนะนำขนาดที่พอดี แล้ววางห้องขนาดจริงลงบนพื้นบ้านด้วย AR</p>
-      <span class="btn or">ลองคำนวณขนาดห้อง</span></div>
+    <div class="tx"><small>Concept 1 · before renting</small><h2>AR Size Simulator</h2>
+      <p>Pick what you want to store. The demo packs it into a 3D unit, recommends the right size, then places that unit at real scale on your floor in AR.</p>
+      <span class="btn or">Find my size</span></div>
   </a>
   <a class="demo" href="nav?at=entrance">
     <div class="pic"><svg viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -61,19 +61,19 @@
       <path d="M56,160V129H201V73H190" fill="none" stroke="#F58220" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="56" cy="150" r="9" fill="#034EA2" stroke="#fff" stroke-width="3"/>
     </svg></div>
-    <div class="tx"><small>คอนเซปต์ 2 · หลังเช่า</small><h2>นำทางในสาขา</h2>
-      <p>สแกน QR ที่ทางเข้า ใส่เลขห้อง แล้วเดินตามผัง คำบอกทาง และลูกศรบนกล้อง ระหว่างทางสแกนจุดเช็กอินเพื่อยืนยันตำแหน่ง</p>
-      <span class="btn">ลองนำทาง</span></div>
+    <div class="tx"><small>Concept 2 · after renting</small><h2>Branch navigation</h2>
+      <p>Scan the QR at the entrance, enter your unit number, then follow the map, step-by-step directions and a camera arrow. Checkpoint QRs on the way confirm where you are.</p>
+      <span class="btn">Find my unit</span></div>
   </a>
 </section>
 
 <section class="how">
-  <div><h3>เปิดบนมือถือ</h3><p>กล้อง เซนเซอร์ และ AR ต้องใช้ลิงก์ HTTPS (Vercel หรือ ngrok) บนคอมจะเห็นโค้ด QR มุมขวาล่างไว้สแกน</p></div>
-  <div><h3>AR ที่รองรับ</h3><p>iPhone ใช้ Safari (AR Quick Look) ส่วน Android ใช้ Chrome บนเครื่องที่รองรับ ARCore</p></div>
-  <div><h3>ทดลองนำทางในออฟฟิศ</h3><p><a href="print">พิมพ์ป้าย QR</a> ทางเข้าและหัวโซน ไปติดตามจุดต่าง ๆ แล้วเดินลองเหมือนอยู่ในสาขาจริง</p></div>
+  <div><h3>Open on a phone</h3><p>Camera, sensors and AR need an HTTPS link (Vercel or ngrok). On a computer, scan the QR code in the bottom-right corner.</p></div>
+  <div><h3>Supported AR</h3><p>iPhone: Safari (AR Quick Look). Android: Chrome on an ARCore-supported phone.</p></div>
+  <div><h3>Test navigation in the office</h3><p><a href="print">Print the QR signs</a> for the entrance and zones, stick them up, and walk the route as if you were in a branch.</p></div>
 </section>
 
-<div class="phoneqr"><div class="qr"></div><div><b>เปิดบนมือถือ</b><span>สแกนเพื่อลองเดโมบนมือถือ</span></div></div>
+<div class="phoneqr"><div class="qr"></div><div><b>Open on your phone</b><span>Scan to try the demos on a phone</span></div></div>
 <script src="common.js"></script>
 <script>phoneQR();</script>
 </body>
