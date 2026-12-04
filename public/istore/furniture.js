@@ -68,7 +68,11 @@
     {n: 'Wine collection', q: {wine: 20}}];
   // Materials: c = colour, a = opacity, m = metalness, r = roughness.
   const MAT = {
-    floor: {c: '#dfe5ed'}, grid: {c: '#F58220', a: 0.55}, wall: {c: '#034EA2', a: 0.12}, edge: {c: '#F58220'},
+    edge: {c: '#F58220'},
+    // the unit itself, matched to i-Store's size-guide art: blue ribbed back wall, white ribbed side wall, concrete floor, white base
+    slab: {c: '#f3f4f6', r: 0.6}, concrete: {c: '#c9cdd3', r: 0.95}, cap: {c: '#fbfbfc', r: 0.5},
+    wallBlue: {c: '#2d4a9c', r: 0.55}, wallBlueRib: {c: '#3654a8', r: 0.5}, wallWhite: {c: '#eef1f5', r: 0.6}, wallWhiteRib: {c: '#dce2ea', r: 0.6},
+    locker: {c: '#1f4fa3', m: 0.35, r: 0.4}, lockerIn: {c: '#e9edf2', m: 0.2, r: 0.5}, lockerFloor: {c: '#c4cad2', m: 0.3, r: 0.6}, vent: {c: '#39414b', r: 0.6},
     fabric: {c: '#7c848f', r: 0.95}, cushion: {c: '#959da8', r: 0.95}, woodD: {c: '#5b4130', r: 0.7}, wood: {c: '#9a6a43', r: 0.7},
     woodL: {c: '#d6bf9b', r: 0.7}, woodL2: {c: '#e2cfae', r: 0.7}, mattress: {c: '#f6f3ec', r: 0.95}, mattressSide: {c: '#cfd8e6', r: 0.95},
     white: {c: '#e6e8ea', r: 0.5}, white2: {c: '#f4f5f6', r: 0.45}, steel: {c: '#b7bcc3', m: 0.6, r: 0.35}, chrome: {c: '#d7dbe0', m: 0.85, r: 0.2},
@@ -391,22 +395,71 @@
   }
 
   /* ---------- whole scene: the unit + every placed item ---------- */
+  // Rooms (XS and up): cutaway walk-in unit in the style of i-Store's size-guide art. Front and left are cut away so you can see in;
+  // thin orange lines on the open edges mark the ceiling height. Luggage / Locker units: a steel locker with its door open.
+  const isLocker = U => U.h < 2;
   function unitParts(U) {
-    const P = [], w = U.w, d = U.d, H = U.h, t = 0.035;
-    const B = (x, y, z, sx, sy, sz, m) => P.push({g: 'box', p: [x, y, z], s: [sx, sy, sz], m});
-    B(0, 0.004, 0, w, 0.008, d, 'floor');
-    for (let x = 1; x < w - 0.01; x++) B(-w / 2 + x, 0.009, 0, 0.012, 0.002, d, 'grid');
-    for (let z = 1; z < d - 0.01; z++) B(0, 0.009, -d / 2 + z, w, 0.002, 0.012, 'grid');
-    B(0, H / 2, -d / 2, w, H, 0.01, 'wall'); B(w / 2, H / 2, 0, 0.01, H, d, 'wall'); // cutaway: back + right wall, so the default view sees in
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) B(sx * w / 2, H / 2, sz * d / 2, t, H, t, 'edge');
-    for (const y of [t / 2, H]) { for (const sz of [-1, 1]) B(0, y, sz * d / 2, w, t, t, 'edge'); for (const sx of [-1, 1]) B(sx * w / 2, y, 0, t, t, d, 'edge'); }
+    const P = [], w = U.w, d = U.d, H = U.h;
+    const B = (x, y, z, sx, sy, sz, m, q) => P.push({g: 'box', p: [x, y, z], s: [sx, sy, sz], m, q});
+    const C = (x, y, z, r, len, m) => P.push({g: 'cyl', p: [x, y, z], s: [2 * r, len, 2 * r], m});
+    const ribs = (along, len, fixed, inward, m) => { // vertical ribs on a wall's inner face; along = 'x' (back wall) or 'z' (side wall)
+      const n = Math.max(2, Math.round(len / 0.16)), step = len / n;
+      for (let k = 0; k < n; k++) {
+        const c = -len / 2 + (k + 0.5) * step;
+        if (along === 'x') B(c, H / 2, fixed + inward * 0.007, 0.05, H, 0.014, m); else B(fixed + inward * 0.007, H / 2, c, 0.014, H, 0.05, m);
+      }
+    };
+    if (!isLocker(U)) {
+      const T = 0.07, L = 0.08; // wall thickness, white base lip
+      B((T) / 2, -0.04, -T / 2, w + T + 2 * L, 0.07, d + T + 2 * L, 'slab');          // white base slab
+      B(0, -0.004, 0, w, 0.008, d, 'concrete');                                      // concrete floor
+      B(T / 2, H / 2, -d / 2 - T / 2, w + T, H, T, 'wallBlue');                        // back wall
+      ribs('x', w, -d / 2, 1, 'wallBlueRib');
+      B(w / 2 + T / 2, H / 2, 0, T, H, d, 'wallWhite');                                // right wall
+      ribs('z', d, w / 2, -1, 'wallWhiteRib');
+      B(T / 2, H + 0.02, -d / 2 - T / 2, w + T + 0.02, 0.04, T + 0.02, 'cap');         // rounded white caps
+      B(w / 2 + T / 2, H + 0.02, 0, T + 0.02, 0.04, d + T, 'cap');
+      C(-w / 2, H / 2 + 0.01, -d / 2 - T / 2, T / 2 + 0.01, H + 0.06, 'cap');
+      C(w / 2 + T / 2, H / 2 + 0.01, d / 2, T / 2 + 0.01, H + 0.06, 'cap');
+      const t = 0.014; // ceiling-height guide on the open sides
+      B(0, H, d / 2, w, t, t, 'edge'); B(-w / 2, H, 0, t, t, d, 'edge'); B(-w / 2, H / 2, d / 2, t, H, t, 'edge');
+      return P;
+    }
+    // steel locker: back + right panels, floor plate, top frame, door open on a right-hand hinge
+    const T = 0.025, F = 0.035;
+    B(T / 2, -T / 2, 0, w + T, T, d + 0.02, 'locker');                               // floor plate
+    B(T / 2, H / 2, -d / 2 - T / 2, w + T, H, T, 'locker');                          // back panel
+    B(w / 2 + T / 2, H / 2, 0, T, H, d, 'locker');                                   // right panel
+    B(0, H / 2, -d / 2 + 0.002, w, H, 0.004, 'lockerIn');                            // light inner lining
+    B(w / 2 - 0.002, H / 2, 0, 0.004, H, d, 'lockerIn');
+    B(0, 0.002, 0, w - 0.01, 0.004, d - 0.01, 'lockerFloor');                       // inner floor
+    B(T / 2, H + F / 2, d / 2 - F / 2, w + T, F, F, 'locker');                         // top frame
+    B(-w / 2 + F / 2, H + F / 2, -T / 2, F, F, d + T, 'locker');
+    B(T / 2, H + F / 2, -d / 2 - T / 2, w + T, F, T + 0.002, 'locker');
+    B(w / 2 + T / 2, H + F / 2, 0, T + 0.002, F, d, 'locker');
+    B(-w / 2 + F / 2, H / 2, d / 2 - F / 2, F, H + F, F, 'locker');                    // front-left post
+    B(w / 2 - F / 2 + T, H / 2, d / 2 - F / 2, F, H + F, F, 'locker');                 // hinge-side stile
+    // door: hinge at the front-right edge, swung open 115 degrees
+    const ang = 115, a = ang * Math.PI / 180, hx = w / 2 + T, hz = d / 2 + 0.01, q = qAxis([0, 1, 0], ang);
+    const dw = w + T - 0.01, dh = H + F - 0.01;
+    const D = (lx, ly, lz, sx, sy, sz, m) => { // door-local (x from the hinge, toward the closed door's left; z out of its face)
+      const x = -lx, rx = x * Math.cos(a) + lz * Math.sin(a), rz = -x * Math.sin(a) + lz * Math.cos(a);
+      B(hx + rx, ly, hz + rz, sx, sy, sz, m, q);
+    };
+    D(dw / 2, dh / 2, 0, dw, dh, 0.018, 'locker');                                   // door leaf
+    for (let k = 0; k < 4; k++) D(dw / 2, dh - 0.12 - k * 0.035, 0.0095, dw * 0.45, 0.012, 0.002, 'vent'); // vents
+    D(dw - 0.08, dh * 0.55, 0.02, 0.025, 0.14, 0.02, 'chrome');                      // handle
+    D(dw - 0.08, dh * 0.55 + 0.11, 0.012, 0.03, 0.03, 0.006, 'vent');                // lock
+    D(dw / 2, dh - 0.32, 0.0105, 0.12, 0.05, 0.002, 'label');                         // number plate
+    for (const y of [0.12, dh - 0.12]) D(0.01, y, 0, 0.02, 0.08, 0.03, 'chrome');     // hinges
     return P;
   }
   function describe(U, r) {
-    const nodes = [{p: [0, 0, 0], q: [0, 0, 0, 1], parts: unitParts(U), unit: true}];
+    const ext = isLocker(U) ? {x: U.w / 2 + 0.45 * U.w, z: U.d / 2 + 0.95 * U.w} : {x: U.w / 2 + 0.15, z: U.d / 2 + 0.1};
+    const nodes = [{p: [0, 0, 0], q: [0, 0, 0, 1], parts: unitParts(U), unit: true, ext}];
     for (const pl of r.placed) nodes.push({p: [pl.x, pl.y, pl.z], q: OQ[pl.o], parts: model(pl.it)});
     // items that do not fit: upright, in a red glass box, lined up in front of the open side
-    let lx = -U.w / 2, lz = U.d / 2 + 0.4, rowD = 0;
+    let lx = -U.w / 2, lz = U.d / 2 + 0.4 + (isLocker(U) ? U.w : 0), rowD = 0; // clear of an open locker door
     const rowW = Math.max(U.w, 2.5);
     for (const it of r.left) {
       const [a, b, c] = [it.s[0] / 100, it.s[1] / 100, it.s[2] / 100], turn = b > a, sw = Math.max(a, b), sd = Math.min(a, b);
@@ -457,5 +510,5 @@
     return {P, N, I};
   }
 
-  root.IStoreSim = {MAXFILL, SIZES, capOf, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, model, describe, geometry, qAxis};
+  root.IStoreSim = {MAXFILL, SIZES, capOf, isLocker, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, model, describe, geometry, qAxis};
 })(typeof window !== 'undefined' ? window : globalThis);
