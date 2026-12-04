@@ -22,10 +22,11 @@ On Vercel it is served at `https://<your-app>.vercel.app/istore/` with the rest 
 
 ## How it works
 
-**Size Simulator (`public/istore/size.html`)**
-- Items list with average dimensions in cm (`ITEMS`), presets (`PRESETS`), unit sizes (`SIZES`).
-- Packing: a heightmap over the unit floor; items go largest first, back to front, stacked up to the ceiling. Upright items (fridge, wardrobe…) only turn around the vertical axis.
-- Recommendation = the smallest size where every item packs. Items that do not fit are shown in red in front of the unit.
+**Size Simulator (`public/istore/size.html`, data and packer in `public/istore/furniture.js`)**
+- Unit sizes (`SIZES`) are i-Store's 12 unit types from the size guide on i-store.co.th (Luggage, Locker, XS, S, M, L, XL, XXL, Premium, Garage), each with its own ceiling height. Source: `backend.i-store.co.th/api/size-guide/rooms`, read December 2026. Width/depth follow the orientation used by calcumate.i-store.co.th (narrow door side, deep unit).
+- Item dimensions (`ITEMS`, cm) come from the item library of i-Store's calculator (calcumate.i-store.co.th). Three items it does not have (3-door wardrobe, boxed monitor, wine case) use typical sizes and say so. Items the calculator marks "Bottom only" stay on the floor.
+- Packing: a heightmap over the unit floor; items go largest first, back to front, stacked up to the ceiling. Leftovers are moved to the front of the queue and packing retries. Upright items (fridge, wardrobe…) only turn around the vertical axis.
+- Recommendation = the smallest unit, available at every branch, where every item packs. Branch-only units (Luggage, Locker 1 m², XXL) can still be picked. Items that do not fit are shown in red in front of the unit.
 - The 3D model is a GLB written in the browser (`buildGLB`, no three.js) and shown with `<model-viewer>`:
   iPhone → AR Quick Look (USDZ generated on the fly), Android → WebXR (Chrome + ARCore). `ar-scale="fixed"` keeps real scale.
 
@@ -37,6 +38,6 @@ On Vercel it is served at `https://<your-app>.vercel.app/istore/` with the rest 
 
 ## Placeholder data to replace
 
-- Real unit dimensions per size (currently assumed, ceiling 2.4 m)
+- Unit dimensions are i-Store's published estimates; confirm per branch (the size guide and the calculator disagree on a few heights, e.g. Premium 3.5 m vs 3.9 m)
 - Real branch floor plans, unit positions and checkpoint locations
 - Booking hand-off (the "Book this size" button only shows a summary) and real LINE login

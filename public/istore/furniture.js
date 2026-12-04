@@ -2,49 +2,63 @@
 // Shared by /istore/size (GLB → model-viewer) and the proposal page (three.js).
 // Coordinates: metres, Y up. Item models are built in local space: X = width, Z = depth (front = +Z), Y = height, centred.
 (function (root) {
-  const H = 2.4;          // assumed ceiling height (m) until i-Store sends real unit specs
   const MAXFILL = 0.85;   // skip a size when the items' volume is above this share of the unit
-  // Assumed unit footprints (m).
+  // i-Store's own unit types, from i-store.co.th/size-guide (backend.i-store.co.th/api/size-guide/rooms, read Dec 2026).
+  // a = area as i-Store labels it (m²); w = door-side width, d = depth, h = ceiling height (m), the size guide's
+  // "estimated dimension", laid out narrow-and-deep the way calcumate.i-store.co.th lists them. note = branch limits.
   const SIZES = [
-    {a: 0.5, w: 1.0, d: 0.5}, {a: 1, w: 1.0, d: 1.0}, {a: 1.5, w: 1.5, d: 1.0}, {a: 3, w: 2.0, d: 1.5}, {a: 5, w: 2.5, d: 2.0},
-    {a: 7.5, w: 3.0, d: 2.5}, {a: 10, w: 4.0, d: 2.5}, {a: 15, w: 5.0, d: 3.0}, {a: 25, w: 5.0, d: 5.0}];
+    {n: 'Luggage', a: 0.5, w: 1.0, d: 0.5, h: 1.0, note: 'Silom branch only'},
+    {n: 'Luggage', a: 0.72, w: 0.8, d: 0.9, h: 1.4, note: 'Sukhumvit 24 branch only'},
+    {n: 'Locker', a: 1, w: 1.0, d: 1.0, h: 1.3, note: 'Silom branch only'},
+    {n: 'Locker', a: 1.3, w: 1.1, d: 1.3, h: 1.3},
+    {n: 'XS', a: 2.25, w: 1.5, d: 1.5, h: 2.6},
+    {n: 'S', a: 3, w: 1.5, d: 2.0, h: 2.6},
+    {n: 'M', a: 4.5, w: 1.5, d: 3.0, h: 2.6},
+    {n: 'L', a: 6, w: 2.0, d: 3.0, h: 2.6},
+    {n: 'XL', a: 9, w: 3.0, d: 3.0, h: 2.6},
+    {n: 'XXL', a: 13, w: 2.5, d: 5.2, h: 2.9, note: 'Sukhumvit 71 branch only'},
+    {n: 'Premium', a: 18, w: 3.0, d: 6.0, h: 3.5},
+    {n: 'Garage', a: 25, w: 5.0, d: 5.0, h: 2.4}];
+  const capOf = U => U.w * U.d * U.h; // unit volume (m³)
   const CATS = [
     {id: 'bed', n: 'Bedroom', c: '#6f9bd6'}, {id: 'liv', n: 'Living room', c: '#f2a65e'}, {id: 'kit', n: 'Kitchen & dining', c: '#7fbf95'},
     {id: 'off', n: 'Office & documents', c: '#a995d6'}, {id: 'box', n: 'Boxes & other', c: '#c9a27a'}];
-  // s = [width, depth, height] in cm. up = must stay upright (only turns around the vertical axis). b = model builder.
+  // s = [width, depth, height] in cm, from the item library of i-Store's calculator (calcumate.i-store.co.th) where it
+  // has the item; the three marked "typical" are not in that library. up = stays upright (turns only around the
+  // vertical axis). fl = floor only (the calculator's "Bottom only"). b = model builder.
   const ITEMS = [
-    {id: 'mat6', c: 'bed', n: 'King mattress (6 ft)', s: [180, 200, 30], b: 'mattress'},
-    {id: 'mat5', c: 'bed', n: 'Queen mattress (5 ft)', s: [150, 200, 30], b: 'mattress'},
-    {id: 'mat35', c: 'bed', n: 'Single mattress (3.5 ft)', s: [105, 200, 25], b: 'mattress'},
-    {id: 'frame', c: 'bed', n: 'Bed frame (flat-packed)', s: [200, 45, 40], b: 'boards'},
-    {id: 'ward2', c: 'bed', n: '2-door wardrobe', s: [100, 60, 200], up: 1, b: 'wardrobe2'},
-    {id: 'ward3', c: 'bed', n: '3-door wardrobe', s: [150, 60, 200], up: 1, b: 'wardrobe3'},
-    {id: 'dress', c: 'bed', n: 'Chest of drawers', s: [100, 45, 75], up: 1, b: 'chest'},
-    {id: 'night', c: 'bed', n: 'Bedside table', s: [45, 40, 50], up: 1, b: 'bedside'},
-    {id: 'sofa3', c: 'liv', n: '3-seat sofa', s: [200, 90, 85], up: 1, b: 'sofa3'},
-    {id: 'sofa2', c: 'liv', n: '2-seat sofa', s: [150, 85, 85], up: 1, b: 'sofa2'},
-    {id: 'arm', c: 'liv', n: 'Armchair', s: [80, 80, 85], up: 1, b: 'sofa1'},
-    {id: 'coffee', c: 'liv', n: 'Coffee table', s: [110, 60, 45], up: 1, b: 'coffee'},
-    {id: 'tvst', c: 'liv', n: 'TV stand', s: [160, 40, 50], up: 1, b: 'tvstand'},
-    {id: 'tv', c: 'liv', n: '55" TV (boxed)', s: [135, 15, 85], up: 1, b: 'tvbox'},
-    {id: 'shelf', c: 'liv', n: 'Bookshelf', s: [80, 30, 180], up: 1, b: 'shelf'},
-    {id: 'fridge', c: 'kit', n: 'Fridge (2-door)', s: [70, 70, 170], up: 1, b: 'fridge'},
-    {id: 'wash', c: 'kit', n: 'Washing machine', s: [60, 60, 85], up: 1, b: 'washer'},
-    {id: 'micro', c: 'kit', n: 'Microwave', s: [50, 40, 30], up: 1, b: 'microwave'},
-    {id: 'dtable', c: 'kit', n: 'Dining table (4 seats)', s: [120, 75, 75], up: 1, b: 'table'},
-    {id: 'dchair', c: 'kit', n: 'Dining chair', s: [45, 50, 90], up: 1, b: 'chair'},
-    {id: 'desk', c: 'off', n: 'Desk', s: [120, 60, 75], up: 1, b: 'desk'},
-    {id: 'ochair', c: 'off', n: 'Office chair', s: [65, 65, 110], up: 1, b: 'officechair'},
-    {id: 'cab', c: 'off', n: 'Filing cabinet (4 drawers)', s: [47, 62, 132], up: 1, b: 'filing'},
-    {id: 'mon', c: 'off', n: 'Monitor (boxed)', s: [70, 20, 50], up: 1, b: 'monbox'},
-    {id: 'doc', c: 'off', n: 'Archive box', s: [40, 32, 26], b: 'archive'},
-    {id: 'boxs', c: 'box', n: 'Small moving box', s: [40, 30, 30], b: 'carton'},
-    {id: 'boxm', c: 'box', n: 'Medium moving box', s: [50, 40, 40], b: 'carton'},
-    {id: 'boxl', c: 'box', n: 'Large moving box', s: [60, 45, 45], b: 'carton'},
-    {id: 'suit', c: 'box', n: 'Suitcase', s: [50, 30, 75], b: 'suitcase'},
-    {id: 'bike', c: 'box', n: 'Bicycle', s: [170, 60, 100], up: 1, b: 'bike'},
-    {id: 'golf', c: 'box', n: 'Golf bag', s: [35, 35, 125], b: 'golf'},
-    {id: 'wine', c: 'box', n: 'Wine case (12 bottles)', s: [35, 27, 33], b: 'crate'}];
+    {id: 'mat6', c: 'bed', n: 'Queen/King mattress', s: [158, 202, 35], b: 'mattress'},
+    {id: 'mat5', c: 'bed', n: 'Double mattress', s: [135, 190, 20], b: 'mattress'},
+    {id: 'mat35', c: 'bed', n: 'Single mattress', s: [91, 175, 35], b: 'mattress'},
+    {id: 'frame', c: 'bed', n: 'Bed base (frame)', s: [169, 207, 12], b: 'boards'},
+    {id: 'ward2', c: 'bed', n: '2-door wardrobe', s: [84, 61, 200], up: 1, fl: 1, b: 'wardrobe2'},
+    {id: 'ward3', c: 'bed', n: '3-door wardrobe (typical)', s: [150, 60, 200], up: 1, fl: 1, b: 'wardrobe3'},
+    {id: 'dress', c: 'bed', n: 'Chest of drawers', s: [119, 40, 77], up: 1, b: 'chest'},
+    {id: 'night', c: 'bed', n: 'Bedside table', s: [47, 47, 50], up: 1, b: 'bedside'},
+    {id: 'sofa3', c: 'liv', n: '3-seat sofa', s: [210, 82, 76], up: 1, b: 'sofa3'},
+    {id: 'sofa2', c: 'liv', n: '2-seat sofa', s: [145, 85, 82], up: 1, b: 'sofa2'},
+    {id: 'arm', c: 'liv', n: 'Armchair', s: [74, 82, 80], up: 1, b: 'sofa1'},
+    {id: 'coffee', c: 'liv', n: 'Coffee table', s: [99, 63, 41], up: 1, b: 'coffee'},
+    {id: 'tvst', c: 'liv', n: 'TV unit', s: [150, 51, 49], up: 1, fl: 1, b: 'tvstand'},
+    {id: 'tv', c: 'liv', n: 'TV', s: [88, 12, 70], up: 1, b: 'tvbox'},
+    {id: 'shelf', c: 'liv', n: 'Bookshelf (large)', s: [80, 28, 202], up: 1, fl: 1, b: 'shelf'},
+    {id: 'fridge', c: 'kit', n: 'Fridge', s: [71, 71, 170], up: 1, fl: 1, b: 'fridge'},
+    {id: 'wash', c: 'kit', n: 'Washing machine', s: [54, 55, 80], up: 1, fl: 1, b: 'washer'},
+    {id: 'micro', c: 'kit', n: 'Microwave', s: [51, 39, 30], up: 1, b: 'microwave'},
+    {id: 'dtable', c: 'kit', n: 'Dining table (4-6 seats)', s: [163, 81, 62], up: 1, b: 'table'},
+    {id: 'dchair', c: 'kit', n: 'Chair', s: [53, 40, 108], up: 1, b: 'chair'},
+    {id: 'desk', c: 'off', n: 'Desk', s: [125, 63, 80], up: 1, b: 'desk'},
+    {id: 'ochair', c: 'off', n: 'Office chair', s: [81, 72, 151], up: 1, b: 'officechair'},
+    {id: 'cab', c: 'off', n: 'Filing cabinet', s: [59, 69, 132], up: 1, b: 'filing'},
+    {id: 'mon', c: 'off', n: 'Monitor, boxed (typical)', s: [70, 20, 50], up: 1, b: 'monbox'},
+    {id: 'doc', c: 'off', n: 'Small archive box', s: [39, 34, 27], b: 'archive'},
+    {id: 'boxs', c: 'box', n: 'Small box', s: [39, 30, 26], b: 'carton'},
+    {id: 'boxm', c: 'box', n: 'Medium box', s: [44, 38, 30], b: 'carton'},
+    {id: 'boxl', c: 'box', n: 'Large box', s: [44, 39, 60], b: 'carton'},
+    {id: 'suit', c: 'box', n: 'Suitcase', s: [45, 24, 70], b: 'suitcase'},
+    {id: 'bike', c: 'box', n: 'Bicycle', s: [214, 59, 100], b: 'bike'},
+    {id: 'golf', c: 'box', n: 'Golf bag', s: [24, 24, 113], b: 'golf'},
+    {id: 'wine', c: 'box', n: 'Wine case, 12 bottles (typical)', s: [35, 27, 33], b: 'crate'}];
   const PRESETS = [
     {n: 'Studio condo', q: {mat5: 1, frame: 1, ward2: 1, sofa2: 1, coffee: 1, tv: 1, tvst: 1, fridge: 1, micro: 1, boxm: 8, suit: 2}},
     {n: '1-bedroom condo', q: {mat6: 1, frame: 1, ward3: 1, night: 2, sofa3: 1, coffee: 1, tv: 1, tvst: 1, fridge: 1, wash: 1, micro: 1, dtable: 1, dchair: 2, boxm: 12, boxl: 4, suit: 2}},
@@ -102,11 +116,11 @@
       for (const o of it.up ? [0, 1] : [0, 1, 2, 3, 4, 5]) {
         const ow = L[ORI[o][0]], oh = L[ORI[o][1]], od = L[ORI[o][2]];
         const fw = Math.ceil(ow / cell - 1e-6), fd = Math.ceil(od / cell - 1e-6);
-        if (fw > nx || fd > nz || oh > H - 0.02) continue;
+        if (fw > nx || fd > nz || oh > U.h - 0.02) continue;
         for (let j = 0; j <= nz - fd; j++) for (let i = 0; i <= nx - fw; i++) {
           let z0 = 0;
           for (let jj = j; jj < j + fd; jj++) { const row = jj * nx; for (let ii = i; ii < i + fw; ii++) if (hm[row + ii] > z0) z0 = hm[row + ii]; }
-          const top = z0 + oh; if (top > H - 0.02) continue;
+          const top = z0 + oh; if (top > U.h - 0.02 || (it.fl && z0 > 0)) continue;
           const score = top + 0.3 * j * cell + 0.05 * i * cell + lam * ow * od; // lam: stand things on edge, like movers do
           if (!best || score < best.score) best = {score, i, j, fw, fd, z0, ow, od, oh, o};
         }
@@ -135,12 +149,12 @@
     }
     return best;
   }
-  // Smallest size that fits everything; also returns the packs it tried.
+  // Smallest unit (available at every branch) that fits everything; also returns the packs it tried.
   function recommend(list) {
     const vol = list.reduce((s, it) => s + volOf(it), 0), cache = {};
     let rec = null;
     if (list.length) for (let k = 0; k < SIZES.length; k++) {
-      const U = SIZES[k]; if (vol > U.a * H * MAXFILL) continue;
+      const U = SIZES[k]; if (U.note || vol > capOf(U) * MAXFILL) continue; // branch-only units can be picked but are never recommended
       cache[k] = pack(list, U); if (!cache[k].left.length) { rec = k; break; }
     }
     return {vol, rec, cache};
@@ -378,7 +392,7 @@
 
   /* ---------- whole scene: the unit + every placed item ---------- */
   function unitParts(U) {
-    const P = [], w = U.w, d = U.d, t = 0.035;
+    const P = [], w = U.w, d = U.d, H = U.h, t = 0.035;
     const B = (x, y, z, sx, sy, sz, m) => P.push({g: 'box', p: [x, y, z], s: [sx, sy, sz], m});
     B(0, 0.004, 0, w, 0.008, d, 'floor');
     for (let x = 1; x < w - 0.01; x++) B(-w / 2 + x, 0.009, 0, 0.012, 0.002, d, 'grid');
@@ -443,5 +457,5 @@
     return {P, N, I};
   }
 
-  root.IStoreSim = {H, MAXFILL, SIZES, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, model, describe, geometry, qAxis};
+  root.IStoreSim = {MAXFILL, SIZES, capOf, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, model, describe, geometry, qAxis};
 })(typeof window !== 'undefined' ? window : globalThis);

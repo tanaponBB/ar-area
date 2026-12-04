@@ -93,7 +93,7 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-co
     <div class="chips" id="presets" aria-label="Presets"></div>
     <input id="q" type="search" placeholder="Search, e.g. fridge, box, sofa" aria-label="Search items">
     <div id="list"></div>
-    <p class="note" style="margin-top:16px">Unit sizes in this demo are assumptions (2.4 m ceiling) until i-Store shares real unit specs. Item sizes are typical averages.</p>
+    <p class="note" style="margin-top:16px">Unit sizes and ceiling heights are i-Store's own, from the size guide on i-store.co.th; real units can vary by branch. Item sizes come from the item library of i-Store's online calculator; the three marked "typical" are our estimates.</p>
   </section>
 </main>
 
@@ -119,9 +119,10 @@ model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-co
 <script>
 {
 const $ = id => document.getElementById(id);
-const {H, SIZES, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, describe, geometry} = window.IStoreSim;
+const {SIZES, capOf, CATS, ITEMS, PRESETS, MAT, volOf, pack, recommend, describe, geometry} = window.IStoreSim;
 const byId = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const fmt = (n, dp = 1) => n.toLocaleString('en-US', {maximumFractionDigits: dp});
+const area = U => fmt(U.a, 2) + ' m²', unitName = U => `${U.n} · ${area(U)}`;
 const saved = store.get('istore-size-qty-v2', null);
 const S = {qty: saved || {...PRESETS[1].q}, pick: null, q: '', preset: saved ? -1 : 1};
 
@@ -190,7 +191,7 @@ const listItems = () => Object.entries(S.qty).flatMap(([id, n]) => byId[id] ? Ar
 let R = null, modelURL = null;
 function compute() {
   const list = listItems(), {vol, rec, cache} = recommend(list);
-  const shown = S.pick != null ? S.pick : rec != null ? rec : list.length ? SIZES.length - 1 : 3;
+  const shown = S.pick != null ? S.pick : rec != null ? rec : list.length ? SIZES.length - 1 : SIZES.findIndex(z => z.n === 'S');
   const r = cache[shown] || pack(list, SIZES[shown]);
   R = {list, vol, rec, shown, r};
   render();
@@ -203,17 +204,17 @@ function compute() {
 let ct; const recompute = () => { clearTimeout(ct); ct = setTimeout(compute, 120); };
 
 function render() {
-  const {list, vol, rec, shown, r} = R, U = SIZES[shown], uv = U.a * H, pct = Math.round(vol / uv * 100);
-  if (!list.length) { $('resK').textContent = 'No items yet'; $('resA').textContent = fmt(U.a) + ' m²'; $('resSub').textContent = 'Pick a preset or add items below'; }
+  const {list, vol, rec, shown, r} = R, U = SIZES[shown], uv = capOf(U), pct = Math.round(vol / uv * 100);
+  if (!list.length) { $('resK').textContent = 'No items yet'; $('resA').textContent = unitName(U); $('resSub').textContent = 'Pick a preset or add items below'; }
   else if (rec == null) { $('resK').textContent = 'More than the largest unit'; $('resA').textContent = 'Over 25 m²'; $('resSub').textContent = 'Try two units, or talk to our staff'; }
-  else if (shown === rec) { $('resK').textContent = 'Recommended'; $('resA').textContent = fmt(U.a) + ' m²'; $('resSub').textContent = `About ${pct}% full`; }
-  else { $('resK').textContent = `Viewing (we recommend ${fmt(SIZES[rec].a)} m²)`; $('resA').textContent = fmt(U.a) + ' m²'; $('resSub').textContent = r.left.length ? 'Too small' : `About ${pct}% full (more than you need)`; }
+  else if (shown === rec) { $('resK').textContent = 'Recommended'; $('resA').textContent = unitName(U); $('resSub').textContent = `About ${pct}% full`; }
+  else { $('resK').textContent = `Viewing (we recommend ${unitName(SIZES[rec])})`; $('resA').textContent = unitName(U); $('resSub').textContent = r.left.length ? 'Too small' : `About ${pct}% full (more than you need)`; }
   $('warn').hidden = !r.left.length;
   $('warn').textContent = `${r.left.length} item${r.left.length === 1 ? '' : 's'} won't fit (shown in red at the front). Try a bigger size.`;
-  $('sizes').innerHTML = SIZES.map((z, k) => `<button class="chip${k === shown ? ' on' : ''}${k === rec ? ' rec' : ''}" data-k="${k}" aria-pressed="${k === shown}">${fmt(z.a)} m²${k === rec ? '<small>best fit</small>' : ''}</button>`).join('');
-  $('dimline').innerHTML = `Unit <b>${fmt(U.w)} × ${fmt(U.d)} × ${fmt(H)} m</b> · space <b>${fmt(uv)} m³</b> · your items <b>${fmt(vol)} m³</b>`;
+  $('sizes').innerHTML = SIZES.map((z, k) => `<button class="chip${k === shown ? ' on' : ''}${k === rec ? ' rec' : ''}" data-k="${k}" aria-pressed="${k === shown}">${unitName(z)}${k === rec ? '<small>best fit</small>' : ''}</button>`).join('');
+  $('dimline').innerHTML = `${esc(U.n)} unit <b>${fmt(U.w)} × ${fmt(U.d)} × ${fmt(U.h)} m</b> (W × D × H) · space <b>${fmt(uv)} m³</b> · your items <b>${fmt(vol)} m³</b>${U.note ? ` · <b>${esc(U.note)}</b>` : ''}`;
   $('cnt').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
-  $('vol').textContent = list.length ? `About ${fmt(vol)} m³ · ${fmt(U.a)} m² unit` : 'Nothing selected yet';
+  $('vol').textContent = list.length ? `About ${fmt(vol)} m³ · ${unitName(U)} unit` : 'Nothing selected yet';
   $('book').disabled = !list.length || !!r.left.length;
   const on = $('sizes').querySelector('.on'), sc = $('sizes');
   if (on) sc.scrollLeft = on.offsetLeft - sc.clientWidth / 2 + on.offsetWidth / 2;
@@ -254,7 +255,7 @@ $('q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
 $('clear').addEventListener('click', () => { S.qty = {}; S.pick = null; S.preset = -1; compute(); });
 $('book').addEventListener('click', () => {
   const U = SIZES[R.shown], counts = Object.entries(S.qty).map(([id, n]) => `• ${byId[id].n} × ${n}`).join('\n');
-  $('summary').textContent = `Storage unit: ${fmt(U.a)} m² (${fmt(U.w)} × ${fmt(U.d)} × ${fmt(H)} m)\n${R.list.length} items, about ${fmt(R.vol)} m³, about ${Math.round(R.vol / (U.a * H) * 100)}% full\n\n${counts}`;
+  $('summary').textContent = `Storage unit: ${unitName(U)} (${fmt(U.w)} × ${fmt(U.d)} × ${fmt(U.h)} m)${U.note ? ', ' + U.note : ''}\n${R.list.length} items, about ${fmt(R.vol)} m³, about ${Math.round(R.vol / capOf(U) * 100)}% full\n\n${counts}`;
   $('sheet').hidden = false; $('close').focus();
 });
 $('close').addEventListener('click', () => { $('sheet').hidden = true; });
